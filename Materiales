@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Materiales - ThermoCore UAQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #B11827 0%, #8B1520 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            color: #575756;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        /* MATERIALS GRID */
+        .materials-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .materials-section h2 {
+            color: #575756;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #B11827;
+            padding-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+        
+        .material-card {
+            background: #f8f9fa;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .material-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-color: #B11827;
+        }
+        
+        .material-card.active {
+            background: linear-gradient(135deg, #B11827 0%, #8B1520 100%);
+            color: white;
+            border-color: #B11827;
+            transform: scale(1.05);
+        }
+        
+        .material-image {
+            width: 100px;
+            height: 100px;
+            background: #fce4e4;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 3em;
+            border: 2px dashed #B11827;
+        }
+        
+        .material-card.active .material-image {
+            background: white;
+            border-color: white;
+        }
+        
+        .material-name {
+            font-weight: 600;
+            font-size: 1em;
+            color: #575756;
+        }
+        
+        .material-card.active .material-name {
+            color: white;
+        }
+        
+        .material-quantity {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+        
+        .material-card.active .material-quantity {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        /* DETAILS PANEL */
+        .details-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .details-section h2 {
+            color: #575756;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #B11827;
+            padding-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .no-selection {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .no-selection-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+        
+        .no-selection p {
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        
+        .detail-content {
+            display: none;
+        }
+        
+        .detail-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #B11827 0%, #8B1520 100%);
+            border-radius: 12px;
+            color: white;
+        }
+        
+        .detail-image {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            flex-shrink: 0;
+        }
+        
+        .detail-title h3 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .detail-title p {
+            opacity: 0.9;
+            font-size: 1em;
+            font-weight: 500;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #B11827;
+        }
+        
+        .info-box h4 {
+            color: #575756;
+            font-size: 1.3em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .info-box p {
+            color: #333;
+            line-height: 1.8;
+            text-align: justify;
+            font-weight: 400;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            margin-top: 10px;
+            line-height: 2;
+        }
+        
+        .info-box li {
+            color: #333;
+        }
+        
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .details-section {
+                position: static;
+                max-height: none;
+            }
+            
+            .materials-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>📋 Lista de Materiales</h1>
+            <p>ThermoCore UAQ - Generador Termoeléctrico</p>
+        </div>
+        
+        <!-- MAIN LAYOUT -->
+        <div class="main-layout">
+            <!-- MATERIALS GRID -->
+            <div class="materials-section">
+                <h2>Selecciona un Material</h2>
+                <div class="materials-grid">
+                    
+                    <div class="material-card" onclick="showDetails('peltier')">
+                        <div class="material-image">🔲</div>
+                        <div class="material-name">Celda Peltier</div>
+                        <div class="material-quantity">x2 unidades</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="showDetails('disipador')">
+                        <div class="material-image">🌡️</div>
+                        <div class="material-name">Disipador de Calor</div>
+                        <div class="material-quantity">x2 unidades</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="showDetails('pasta')">
+                        <div class="material-image">🧴</div>
+                        <div class="material-name">Pasta Térmica</div>
+                        <div class="material-quantity">x1 tubo</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="showDetails('motor')">
+                        <div class="material-image">⚙️</div>
+                        <div class="material-name">Motor Brushless DC 3.7V</div>
+                        <div class="material-quantity">x1 unidad</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="showDetails('cables')">
+                        <div class="material-image">🔌</div>
+                        <div class="material-name">Cables Caimán</div>
+                        <div class="material-quantity">varios</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="showDetails('soldadura')">
+                        <div class="material-image">🔥</div>
+                        <div class="material-name">Soldadura</div>
+                        <div class="material-quantity">x1 rollo</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="showDetails('multimetro')">
+                        <div class="material-image">📊</div>
+                        <div class="material-name">Multímetro</div>
+                        <div class="material-quantity">x1 unidad</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="showDetails('estructura')">
+                        <div class="material-image">🏗️</div>
+                        <div class="material-name">Estructura</div>
+                        <div class="material-quantity">x1 conjunto</div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+            <!-- DETAILS PANEL -->
+            <div class="details-section">
+                <h2>Detalles del Material</h2>
+                
+                <!-- NO SELECTION -->
+                <div class="no-selection" id="no-selection">
+                    <div class="no-selection-icon">👈</div>
+                    <p>Selecciona un material para ver sus detalles</p>
+                </div>
+                
+                <!-- CELDA PELTIER -->
+                <div class="detail-content" id="detail-peltier">
+                    <div class="detail-header">
+                        <div class="detail-image">🔲</div>
+                        <div class="detail-title">
+                            <h3>Celda Peltier</h3>
+                            <p>Cantidad: 2 unidades</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>Una celda Peltier es un dispositivo termoeléctrico semiconductor que puede convertir una diferencia de temperatura en electricidad (efecto Seebeck) o utilizar electricidad para crear una diferencia de temperatura (efecto Peltier). Está compuesta por semiconductores tipo N y P conectados eléctricamente en serie y térmicamente en paralelo, encapsulados entre dos placas cerámicas.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Es el componente principal del generador termoeléctrico. Las celdas Peltier convierten directamente el calor aplicado en su cara caliente en energía eléctrica utilizable. Al aplicar una fuente de calor en un lado y mantener el otro lado frío con los disipadores, se genera un voltaje que puede alimentar dispositivos de bajo consumo como el motor DC del proyecto.</p>
+                        <ul>
+                            <li>Genera voltaje mediante diferencia térmica</li>
+                            <li>Convierte energía térmica en eléctrica</li>
+                            <li>Alimenta el circuito del proyecto</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- DISIPADOR -->
+                <div class="detail-content" id="detail-disipador">
+                    <div class="detail-header">
+                        <div class="detail-image">🌡️</div>
+                        <div class="detail-title">
+                            <h3>Disipador de Calor</h3>
+                            <p>Cantidad: 2 unidades</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>Un disipador de calor es un dispositivo pasivo de transferencia térmica fabricado generalmente en aluminio o cobre. Cuenta con aletas que aumentan su área superficial para mejorar la disipación del calor hacia el ambiente mediante convección natural o forzada. Su diseño permite absorber y distribuir eficientemente el calor de componentes electrónicos.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Los disipadores se instalan en la cara fría de las celdas Peltier para mantener una baja temperatura en ese lado. Esto es crucial porque el funcionamiento de las celdas Peltier depende de la diferencia de temperatura entre sus caras: mientras mayor sea esta diferencia, mayor será el voltaje generado. Un disipador eficiente maximiza la producción eléctrica del sistema.</p>
+                        <ul>
+                            <li>Mantiene la cara fría a baja temperatura</li>
+                            <li>Aumenta la diferencia térmica</li>
+                            <li>Mejora la eficiencia del generador</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- PASTA TÉRMICA -->
+                <div class="detail-content" id="detail-pasta">
+                    <div class="detail-header">
+                        <div class="detail-image">🧴</div>
+                        <div class="detail-title">
+                            <h3>Pasta Térmica</h3>
+                            <p>Cantidad: 1 tubo</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>La pasta térmica es un compuesto conductor térmico utilizado para mejorar la transferencia de calor entre superficies. Generalmente está compuesta de óxido de zinc, silicona y partículas metálicas. Rellena las microscópicas imperfecciones entre superficies aparentemente lisas, eliminando bolsas de aire que actúan como aislantes térmicos.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Se aplica entre las celdas Peltier y los disipadores de calor, así como entre las celdas y la fuente de calor. Elimina los espacios de aire microscópicos que dificultan la transferencia térmica, asegurando que el calor fluya eficientemente. Una correcta aplicación de pasta térmica puede mejorar significativamente el rendimiento del generador al optimizar la conducción térmica.</p>
+                        <ul>
+                            <li>Mejora la conducción térmica</li>
+                            <li>Elimina burbujas de aire</li>
+                            <li>Optimiza el contacto térmico</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- MOTOR DC -->
+                <div class="detail-content" id="detail-motor">
+                    <div class="detail-header">
+                        <div class="detail-image">⚙️</div>
+                        <div class="detail-title">
+                            <h3>Motor Brushless DC 3.7V</h3>
+                            <p>Cantidad: 1 unidad</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>Un motor brushless (sin escobillas) de corriente continua es un motor eléctrico más eficiente que los motores DC tradicionales. Elimina las escobillas de carbón y el conmutador mecánico, utilizando en su lugar un controlador electrónico para alternar la corriente en las bobinas del estator. Opera a 3.7V, típicamente con baterías de litio de una celda, y ofrece mayor durabilidad, menos mantenimiento y mejor eficiencia energética.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Sirve como carga demostrativa de bajo voltaje para visualizar la electricidad generada por las celdas Peltier. Su voltaje nominal de 3.7V es ideal para este proyecto, ya que las celdas Peltier típicamente generan voltajes bajos. Cuando el sistema genera suficiente voltaje y corriente, el motor comienza a girar de manera eficiente, proporcionando una demostración visual clara del funcionamiento del generador termoeléctrico sin desperdiciar energía.</p>
+                        <p><strong>Nota importante:</strong> Aunque su voltaje nominal es de 3.7V, este motor es capaz de comenzar a girar con aproximadamente 150 mV (0.15V), lo que lo hace extremadamente sensible y perfecto para demostrar incluso pequeñas diferencias de temperatura en las celdas Peltier.</p>
+                        <ul>
+                            <li>Demuestra visualmente la generación eléctrica</li>
+                            <li>Opera eficientemente a bajo voltaje (3.7V nominal)</li>
+                            <li>Arranca con tan solo ~150 mV</li>
+                            <li>Mayor eficiencia que motores convencionales</li>
+                            <li>Valida el funcionamiento del sistema</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- CABLES -->
+                <div class="detail-content" id="detail-cables">
+                    <div class="detail-header">
+                        <div class="detail-image">🔌</div>
+                        <div class="detail-title">
+                            <h3>Cables Caimán-Caimán</h3>
+                            <p>Cantidad: varios</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>Los cables caimán-caimán (también llamados cables cocodrilo) son cables eléctricos con pinzas tipo caimán en ambos extremos. Estas pinzas con resorte permiten una conexión rápida y temporal a terminales, componentes o cables sin necesidad de soldadura. Vienen en diferentes colores para identificar polaridad y están aislados para seguridad.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Facilitan las conexiones temporales entre las celdas Peltier, el motor DC y el multímetro durante las pruebas y ajustes del sistema. Su principal ventaja es que permiten reconfigurar el circuito rápidamente (serie, paralelo, diferentes cargas) sin necesidad de desoldar. Son ideales para la fase de prototipado y demostración del proyecto.</p>
+                        <ul>
+                            <li>Permiten conexiones rápidas y temporales</li>
+                            <li>Facilitan reconfiguración del circuito</li>
+                            <li>Ideales para pruebas y mediciones</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- SOLDADURA -->
+                <div class="detail-content" id="detail-soldadura">
+                    <div class="detail-header">
+                        <div class="detail-image">🔥</div>
+                        <div class="detail-title">
+                            <h3>Soldadura de Estaño</h3>
+                            <p>Cantidad: 1 rollo</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>La soldadura es una aleación metálica, típicamente de estaño y plomo (o sin plomo en versiones modernas), que se funde a baja temperatura para unir componentes electrónicos. Viene en forma de alambre con núcleo de flux (resina) que limpia las superficies y mejora la adhesión. Se aplica con un cautín o soldador eléctrico.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Crea conexiones eléctricas permanentes y de baja resistencia entre los cables y los terminales de las celdas Peltier, motor y otros componentes. Una buena soldadura asegura conexiones confiables que no se aflojarán con el tiempo o las vibraciones, y minimiza la resistencia eléctrica que causaría pérdidas de potencia en el sistema.</p>
+                        <ul>
+                            <li>Une permanentemente los componentes</li>
+                            <li>Asegura contacto eléctrico óptimo</li>
+                            <li>Previene conexiones flojas o intermitentes</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- MULTÍMETRO -->
+                <div class="detail-content" id="detail-multimetro">
+                    <div class="detail-header">
+                        <div class="detail-image">📊</div>
+                        <div class="detail-title">
+                            <h3>Multímetro Digital</h3>
+                            <p>Cantidad: 1 unidad</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>Un multímetro es un instrumento de medición electrónico que combina varias funciones: voltímetro (mide voltaje), amperímetro (mide corriente) y óhmetro (mide resistencia). Los modelos digitales muestran lecturas numéricas en una pantalla LCD y son esenciales para diagnóstico y verificación de circuitos eléctricos y electrónicos.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Permite medir el voltaje y corriente generados por las celdas Peltier en diferentes condiciones de temperatura. Con estas mediciones se puede calcular la potencia producida, verificar el correcto funcionamiento del sistema, y optimizar la configuración para obtener el máximo rendimiento. También sirve para diagnosticar problemas en las conexiones.</p>
+                        <ul>
+                            <li>Mide voltaje y corriente generados</li>
+                            <li>Verifica el funcionamiento del sistema</li>
+                            <li>Permite calcular la potencia eléctrica</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- ESTRUCTURA -->
+                <div class="detail-content" id="detail-estructura">
+                    <div class="detail-header">
+                        <div class="detail-image">🏗️</div>
+                        <div class="detail-title">
+                            <h3>Estructura de Soporte</h3>
+                            <p>Cantidad: 1 conjunto</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>📖 ¿Qué es?</h4>
+                        <p>La estructura de soporte puede estar fabricada en diversos materiales como madera, acrílico, metal o impresión 3D. Proporciona un marco físico para montar y organizar todos los componentes del proyecto de manera segura y accesible. Debe ser diseñada considerando la estabilidad térmica y el acceso para mantenimiento.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚡ ¿Qué hace en el proyecto?</h4>
+                        <p>Mantiene todos los componentes en su posición correcta, asegurando el contacto térmico adecuado entre las celdas Peltier, la fuente de calor y los disipadores. También facilita la demostración del proyecto al mantenerlo organizado y presentable. Una buena estructura permite aplicar presión uniforme para optimizar la transferencia térmica.</p>
+                        <ul>
+                            <li>Sostiene y organiza los componentes</li>
+                            <li>Asegura el contacto térmico óptimo</li>
+                            <li>Facilita la demostración del proyecto</li>
+                        </ul>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showDetails(materialId) {
+            // Ocultar mensaje de "no selección"
+            document.getElementById('no-selection').style.display = 'none';
+            
+            // Ocultar todos los detalles
+            const allDetails = document.querySelectorAll('.detail-content');
+            allDetails.forEach(detail => {
+                detail.classList.remove('active');
+            });
+            
+            // Remover clase activa de todas las tarjetas
+            const allCards = document.querySelectorAll('.material-card');
+            allCards.forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Mostrar el detalle seleccionado
+            document.getElementById('detail-' + materialId).classList.add('active');
+            
+            // Marcar la tarjeta como activa
+            event.currentTarget.classList.add('active');
+            
+            // Scroll suave al panel de detalles en móvil
+            if (window.innerWidth <= 968) {
+                document.querySelector('.details-section').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }
+        }
+    </script>
+</body>
+</html>
